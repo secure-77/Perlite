@@ -16,6 +16,7 @@ perlite-dev
 perlite/Notes
 _Notes
 perlite/.scripts/vendor
+perlite/.scripts/node_modules
 perlite/.scripts/release.sh
 perlite/.scripts/canvas.js
 perlite/sec.jpg

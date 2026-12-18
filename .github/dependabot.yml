@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # JS/CSS libraries in perlite/.scripts/package.json
+  - package-ecosystem: npm
+    directory: /perlite/.scripts
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      # minor/patch updates of all libraries in one PR, majors separately
+      js-libraries:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly

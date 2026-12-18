@@ -1,0 +1,15 @@
+{
+  "name": "perlite-assets",
+  "private": true,
+  "description": "Frontend libraries for Perlite. Only their prebuilt files are copied to ../.js and ../.styles by assets.sh.",
+  "devDependencies": {
+    "@highlightjs/cdn-assets": "^11.12.0",
+    "jquery": "^4.1.0",
+    "katex": "^0.19.1",
+    "mermaid": "^13.0.0",
+    "vis-network": "^10.1.7"
+  },
+  "scripts": {
+    "assets": "bash assets.sh"
+  }
+}

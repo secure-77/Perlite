@@ -2441,11 +2441,11 @@ $(document).ready(function () {
 
 
   // init mermaid
-  mermaid.initialize({ 
-    startOnLoad: false, 
-    securityLevel: 'Strict',
-    htmlLabels: false, 
-    theme: 'dark' 
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    // mermaid 13: 'dark' is the new dark theme, 'classic-dark' the previous look
+    theme: 'classic-dark'
   });
 
 
