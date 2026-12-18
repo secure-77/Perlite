@@ -1928,7 +1928,7 @@ $(document).ready(function () {
   // click collapse file-explorer-all
   $('.clickable-icon.nav-action-button[aria-label="Collapse all"]').click(function (e) {
     e.preventDefault();
-    target = $(e.target)
+    const target = $(this);
 
     parents = $('.nav-folder-children').parent()
 
