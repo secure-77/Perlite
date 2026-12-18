@@ -1,7 +1,7 @@
 <?php
 
 /*!
- * Perlite v1.6.4 (https://github.com/secure-77/Perlite)
+ * Perlite v1.6.5 (https://github.com/secure-77/Perlite)
  * Author: sec77 (https://secure77.de)
  * Licensed under MIT (https://github.com/secure-77/Perlite/blob/main/LICENSE)
  */
@@ -251,8 +251,14 @@ function menu($dir, $folder = '')
 	foreach ($files as $file) {
 		if (is_dir($file)) {
 
-			// check if we want to hide the folder
-			if (isValidFolder($file)) {
+			// follow symlinks only if they stay inside the vault and do not loop
+			$access = vaultAccess($file);
+			if ($access === false || isFolderLoop($dir, $file)) {
+				continue;
+			}
+
+			// check if we want to hide the folder (by its name and by its resolved path)
+			if (isValidFolder($file) && $access === 'visible') {
 
 				// split Folder Infos
 				$folder = getFolderInfos($file)[0];
@@ -269,7 +275,7 @@ function menu($dir, $folder = '')
 						<div class="tree-item-icon collapse-icon nav-folder-collapse-indicator is-collapsed">
 						<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg>
 						</div>
-						<div class="tree-item-inner nav-folder-title-content">' . $folderName . '</div>
+						<div class="tree-item-inner nav-folder-title-content">' . htmlspecialchars($folderName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>
 					</div>
 					<div class="tree-item-children nav-folder-children collapse" id="' . $folderId . '-collapse" style="">
 						<div style="width: 591px; height: 0.1px; margin-bottom: 0px;"></div>';
@@ -284,6 +290,15 @@ function menu($dir, $folder = '')
 
   // Iterate the files
   foreach ($files as $file) {
+
+    // only regular files that resolve to a path inside the vault (symlinks are followed)
+    $access = is_file($file) ? vaultAccess($file) : false;
+    if ($access === false || ($access === 'hidden' && !$hiddenFileAccess)) {
+      continue;
+    }
+    // files resolving into a hidden folder are only accessible (HIDDEN_FILE_ACCESS), not listed
+    $listed = $access === 'visible';
+
     if (isMDFile($file)) {
       $pathInfo = getFileInfos($file);
       $relativePathForURL = $pathInfo[0];
@@ -305,7 +320,7 @@ function menu($dir, $folder = '')
       $elementId = 'fileid-' . preg_replace('/[^A-Za-z0-9\-_]/', '_', $urlClickPath);
       $elementId = str_replace('/', '_', $elementId); // Replace slashes for cleaner ID
 
-      $html .= '
+      if ($listed) $html .= '
       <div class="tree-item nav-file">
           <div class="nav-file-title perlite-link" onclick="getContent(\'' . $pathCleanForJS . '\');" id="' . htmlspecialchars($elementId) . '">
               <div class="nav-file-title-content">' . htmlspecialchars($displayTitle) . '</div>
@@ -321,7 +336,7 @@ function menu($dir, $folder = '')
       $elementId = 'fileid-' . preg_replace('/[^A-Za-z0-9\-_]/', '_', $urlClickPath);
       $elementId = str_replace('/', '_', $elementId);
 
-      $html .= '
+      if ($listed) $html .= '
       <div class="tree-item nav-file">
           <div class="nav-file-title perlite-link" onclick="getContent(\'' . $pathCleanForJS . '\');" id="' . htmlspecialchars($elementId) . '">
               <div class="nav-file-title-content">' . htmlspecialchars(pathinfo($file, PATHINFO_FILENAME)) . '</div>
@@ -336,7 +351,7 @@ function menu($dir, $folder = '')
       $urlPath = ($startDir !== '' ? $startDir . '/' : '') . $relativePath;
       $fileURL = $uriPath . implode('/', array_map('rawurlencode', explode('/', $urlPath)));
 
-      $html .= '
+      if ($listed) $html .= '
       <div class="tree-item nav-file">
           <a class="nav-file-title perlite-download-link" href="' . htmlspecialchars($fileURL) . '" download="' . htmlspecialchars($fileName) . '">
               <div class="nav-file-title-content">' . htmlspecialchars(pathinfo($fileName, PATHINFO_FILENAME)) . '</div>
@@ -381,13 +396,13 @@ function search($dir, $searchfor, $folder = '')
 		// in case of folder
 		if (is_dir($file)) {
 
-			if (isValidFolder($file)) {
+			if (isValidFolder($file) && vaultAccess($file) === 'visible' && !isFolderLoop($dir, $file)) {
 				$folder = getFolderInfos($file)[0];
 				$result .= search($file, $searchfor, $folder . '/');
 			}
 		} else {
 
-			if (isMDFile($file)) {
+			if (isMDFile($file) && is_file($file) && vaultAccess($file) === 'visible') {
 
 				$pathClean = getFileInfos($file)[0];
 				$urlPathClean = rawurlencode($pathClean);
@@ -421,7 +436,7 @@ function search($dir, $searchfor, $folder = '')
 									<path d="M3 8L12 17L21 8"></path>
 								</svg>
 							</div>
-							<div class="tree-item-inner" onclick="getContent(\'/' . $urlPathClean . '\');">' . str_replace('/', ' / ', $pathClean) . '</div>
+							<div class="tree-item-inner" onclick="getContent(\'/' . $urlPathClean . '\');">' . htmlspecialchars(str_replace('/', ' / ', $pathClean), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>
 							<div class="tree-item-flair-outer"><span class="tree-item-flair">' . count($matches[0]) . '</span></div>
 						</div>
 					<div class="search-result-file-matches" style="display: none">
@@ -538,6 +553,54 @@ function isValidFolder($file)
 	return false;
 }
 
+// resolve a vault entry (symlinks are followed) and check that it stays inside the vault
+// returns false if it is outside the vault (or does not exist),
+// 'hidden' if the resolved path is inside a hidden folder (HIDE_FOLDERS or dot folder), otherwise 'visible'
+function vaultAccess($file)
+{
+	global $rootDir;
+	global $hideFolders;
+
+	$root = realpath($rootDir);
+	$real = realpath($file);
+	if ($root === false || $real === false) {
+		return false;
+	}
+
+	$root = rtrim($root, '/\\') . DIRECTORY_SEPARATOR;
+	if ($real . DIRECTORY_SEPARATOR === $root) {
+		return 'visible';
+	}
+	if (strpos($real, $root) !== 0) {
+		return false;
+	}
+
+	// check the folders of the resolved path against the hidden folder rules
+	$segments = preg_split('@[\\\\/]@', substr($real, strlen($root)), -1, PREG_SPLIT_NO_EMPTY);
+	if (!is_dir($real)) {
+		array_pop($segments);
+	}
+	foreach ($segments as $segment) {
+		if (in_array($segment, (array) $hideFolders, true) || substr($segment, 0, 1) === '.') {
+			return 'hidden';
+		}
+	}
+
+	return 'visible';
+}
+
+// check if a (symlinked) folder points to the current folder or one of its parents
+function isFolderLoop($dir, $file)
+{
+	$realDir = realpath($dir);
+	$realFile = realpath($file);
+	if ($realDir === false || $realFile === false) {
+		return true;
+	}
+
+	return strpos(rtrim($realDir, '/\\') . DIRECTORY_SEPARATOR, rtrim($realFile, '/\\') . DIRECTORY_SEPARATOR) === 0;
+}
+
 function isCached($jsonMetadaFile, $metadaTempFileSum)
 {
 	if (is_file($metadaTempFileSum)) {
@@ -591,7 +654,8 @@ function getfullGraph($rootDir)
 
 	$vaultFolder = mb_basename($rootDir);
 	$jsonMetadaFile = $rootDir . '/metadata.json';
-	$metadaTempFile = $tempPath . '/metadata_' . $vaultFolder . '.temp';
+	// "v2": graph data is now html safe encoded, do not reuse older (unescaped) cache files
+	$metadaTempFile = $tempPath . '/metadata_' . $vaultFolder . '.v2.temp';
 	$metadaTempFileSum = $tempPath . '/metadata_' . $vaultFolder . '.md5';
 
 
@@ -751,8 +815,9 @@ function getfullGraph($rootDir)
 		}
 	}
 
-	$myGraphNodes = json_encode($graphNodes, JSON_UNESCAPED_SLASHES);
-	$myGraphEdges = json_encode($graphEdges, JSON_UNESCAPED_SLASHES);
+	// the json is embedded into the html, encode < > & so file names and tags can not inject html
+	$myGraphNodes = json_encode($graphNodes, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+	$myGraphEdges = json_encode($graphEdges, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 
 	// write tempfile and store sum
 	$metadaTempFile_handler = fopen($metadaTempFile, "w") or die("Unable to open file!");

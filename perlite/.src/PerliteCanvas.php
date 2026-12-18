@@ -1,7 +1,7 @@
 <?php
 
 /*!
- * Perlite v1.6.4 (https://github.com/secure-77/Perlite)
+ * Perlite v1.6.5 (https://github.com/secure-77/Perlite)
  * Author: sec77 (https://secure77.de)
  * Licensed under MIT (https://github.com/secure-77/Perlite/blob/main/LICENSE)
  */
@@ -213,7 +213,7 @@ class PerliteCanvas
         // markdown note, embed the rendered content
         if ($ext === 'md') {
             $notePath = '/' . substr($file, 0, -3);
-            if (!in_array($notePath, $this->avFiles, true)) {
+            if (!in_array($notePath, $this->avFiles, true) || !$this->isVaultFile($file)) {
                 return array('', $this->placeholder('File not found: ' . $fileName));
             }
 

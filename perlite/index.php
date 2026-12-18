@@ -4,7 +4,7 @@
 <?php
 
 /*!
- * Version v1.6.4
+ * Version v1.6.5
  */
 
 require_once __DIR__ . '/vendor/autoload.php';
