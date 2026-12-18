@@ -22,7 +22,7 @@ Your vault has to be a folder **inside** the perlite folder:
     ├── index.php
     ├── content.php
     ├── helper.php
-    ├── .js/ .styles/ .src/ vendor/
+    ├── .js/ .styles/ .src/
     └── MyNotes/         # your vault
         ├── .obsidian/
         ├── metadata.json

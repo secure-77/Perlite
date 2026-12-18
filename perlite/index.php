@@ -4,10 +4,10 @@
 <?php
 
 /*!
- * Version v1.6.4
+ * Version v1.6.5
  */
 
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/.src/autoload.php';
 require 'helper.php';
 
 $title = $siteTitle;
@@ -49,7 +49,6 @@ $jsonGraphData = getfullGraph($rootDir);
     <script src="<?php echo $uriPath ?>.js/vis-network.min.js"></script>
     <script src="<?php echo $uriPath ?>.js/katex.min.js"></script>
     <script src="<?php echo $uriPath ?>.js/auto-render.min.js"></script>
-    <script src="<?php echo $uriPath ?>.js/vis-network.min.js"></script>
     <script src="<?php echo $uriPath ?>.js/mermaid.min.js"></script>
 
 

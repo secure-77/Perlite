@@ -3,5 +3,6 @@
   "translucency": false,
   "baseFontSize": 24,
   "accentColor": "",
-  "cssTheme": "Clair de Lune"
+  "cssTheme": "Clair de Lune",
+  "showRibbon": true
 }

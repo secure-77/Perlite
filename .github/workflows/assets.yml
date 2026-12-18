@@ -1,0 +1,35 @@
+name: Update JS assets
+
+# Dependabot only bumps package.json / package-lock.json.
+# This copies the new library files into perlite/.js and perlite/.styles
+# and commits them to the same PR.
+
+on:
+  pull_request:
+    paths:
+      - 'perlite/.scripts/package.json'
+      - 'perlite/.scripts/package-lock.json'
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Copy library files
+        run: bash perlite/.scripts/assets.sh
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add perlite/.js perlite/.styles
+          git diff --cached --quiet || git commit -m "Update JS assets"
+          git push

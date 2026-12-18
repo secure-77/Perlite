@@ -1,14 +1,12 @@
 <?php
 
 /*!
- * Perlite v1.6.4 (https://github.com/secure-77/Perlite)
+ * Perlite v1.6.5 (https://github.com/secure-77/Perlite)
  * Author: sec77 (https://secure77.de)
  * Licensed under MIT (https://github.com/secure-77/Perlite/blob/main/LICENSE)
  */
 
 namespace Perlite;
-
-use Parsedown;
 
 class PerliteParsedown extends Parsedown
 {

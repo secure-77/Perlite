@@ -1,7 +1,7 @@
 <?php
 
 /*!
- * Perlite v1.6.4 (https://github.com/secure-77/Perlite)
+ * Perlite v1.6.5 (https://github.com/secure-77/Perlite)
  * Author: sec77 (https://secure77.de)
  * Licensed under MIT (https://github.com/secure-77/Perlite/blob/main/LICENSE)
  */
@@ -9,7 +9,7 @@
 use Perlite\PerliteCanvas;
 use Perlite\PerliteParsedown;
 
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/.src/autoload.php';
 include('helper.php');
 
 // check get params
@@ -154,7 +154,11 @@ function getContent($requestFile)
 		// canvas files are stored with extension, notes without
 		$isCanvas = isCanvasFile($requestFile) && is_file($rootDir . $requestFile);
 		$fileName = $isCanvas ? $requestFile : $requestFile . '.md';
-		$content .= file_get_contents($rootDir . $fileName, true);
+
+		// only read regular files that resolve to a path inside the vault (no symlinks pointing outside)
+		if (is_file($rootDir . $fileName) && vaultAccess($rootDir . $fileName) !== false) {
+			$content .= file_get_contents($rootDir . $fileName);
+		}
 	}
 
 	return $content;

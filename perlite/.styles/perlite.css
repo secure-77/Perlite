@@ -483,3 +483,57 @@ a.perlite-download-link:hover {
     text-decoration: underline !important;
   }
 }
+
+/* nested tasks under a checked task must not inherit its done state.
+   text-decoration is propagated into block descendants and cannot be unset there,
+   an atomic inline-level box (inline-block) stops the propagation */
+.markdown-rendered ul > li.task-list-item[data-task="x"] > ul,
+.markdown-rendered ul > li.task-list-item[data-task="x"] > ol,
+.markdown-rendered ul > li.task-list-item[data-task="X"] > ul,
+.markdown-rendered ul > li.task-list-item[data-task="X"] > ol {
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+}
+
+.markdown-rendered ul > li.task-list-item[data-task="x"] li:not([data-task="x"]):not([data-task="X"]),
+.markdown-rendered ul > li.task-list-item[data-task="X"] li:not([data-task="x"]):not([data-task="X"]) {
+  color: var(--text-normal);
+}
+
+/* Clair de Lune styles the checkbox via "li.is-checked input" (descendant selector),
+   which marks every nested checkbox as checked, restore the unchecked look */
+html:has(link.theme[data-themename="Clair de Lune"]:not([disabled])) .markdown-preview-view ul > li.task-list-item:not(.is-checked) > input[type=checkbox],
+html:has(link.theme[data-themename="Clair de Lune"]:not([disabled])) .markdown-preview-view ul > li.task-list-item:not(.is-checked) > p > input[type=checkbox] {
+  background-color: #828bb8 !important;
+  background-image: none;
+}
+
+html:has(link.theme[data-themename="Clair de Lune"]:not([disabled])) .markdown-preview-view ul > li.task-list-item:not(.is-checked) > input[type=checkbox]:hover,
+html:has(link.theme[data-themename="Clair de Lune"]:not([disabled])) .markdown-preview-view ul > li.task-list-item:not(.is-checked) > p > input[type=checkbox]:hover {
+  background-color: rgba(130, 170, 255, 0.5) !important;
+}
+
+/* search hits in the document */
+mark.perlite-search-highlight {
+  background-color: var(--text-highlight-bg);
+  color: inherit;
+  border-radius: 2px;
+}
+
+mark.perlite-search-highlight.is-active {
+  background-color: var(--text-accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 0 0 2px var(--text-accent);
+}
+
+.perlite-search-highlight-block {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+.search-result-file-match.is-active {
+  color: var(--text-normal);
+  background-color: var(--text-selection);
+}
