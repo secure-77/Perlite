@@ -16,3 +16,7 @@ updates:
     target-branch: dev
     schedule:
       interval: monthly
+    groups:
+      # all action updates (incl. majors) in one PR -> one Docker build per update round
+      github-actions:
+        patterns: ["*"]
