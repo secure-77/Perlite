@@ -108,8 +108,9 @@ function scrollToAnchor(aid) {
  * @param {Boolean} home
  * @param {Boolean} popHover
  * @param {String} anchor
+ * @param {Object|null} highlight search term to mark in the document: { term, line, occurrence }
  */
-function getContent(str, home = false, popHover = false, anchor = "") {
+function getContent(str, home = false, popHover = false, anchor = "", highlight = null) {
 
   // reset content if request is empty
   if (str.length == 0) {
@@ -545,9 +546,9 @@ function getContent(str, home = false, popHover = false, anchor = "") {
         }
 
         //render mermaid
-        mermaid.run({  
+        var mermaidDone = mermaid.run({
           querySelector: ".language-mermaid"
-      });
+        });
 
         // canvas pan & zoom
         initCanvas();
@@ -556,6 +557,13 @@ function getContent(str, home = false, popHover = false, anchor = "") {
 
         if (anchor != "") {
           scrollToAnchor(anchor.substring(1));
+        }
+
+        // mark search hits and jump to the clicked one (after mermaid rendered its diagrams)
+        if (highlight && highlight.term) {
+          Promise.resolve(mermaidDone).catch(function () { }).then(function () {
+            highlightSearchResult(highlight.term, highlight.line, highlight.occurrence, highlight.mermaid);
+          });
         }
 
 
@@ -1302,10 +1310,132 @@ function hideLeftMobile() {
 };
 
 /**
+ * mark all occurrences of a search term in the current document
+ * and scroll to the one that belongs to the clicked search result
+ * @param {String} term
+ * @param {String} line raw markdown line of the search hit (optional)
+ * @param {Number} occurrence number of occurrences of the term before the hit (optional)
+ * @param {Number} mermaid index of the mermaid diagram that contains the hit (optional)
+ */
+function highlightSearchResult(term, line, occurrence, mermaid) {
+
+  const container = document.getElementById("mdContent");
+  if (!container || !term) return;
+
+  const needle = term.toLowerCase();
+  const skip = "script, style, svg, textarea, .katex-mathml, .mdTitleHide, .wordCount, .charCount, .copy-icon, mark.perlite-search-highlight";
+
+  // remove previous marks
+  container.querySelectorAll("mark.perlite-search-highlight").forEach(function (m) {
+    m.replaceWith(document.createTextNode(m.textContent));
+  });
+  container.normalize();
+
+  // collect text nodes first, then wrap the hits
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+    acceptNode: function (node) {
+      if (!node.nodeValue || node.nodeValue.toLowerCase().indexOf(needle) === -1) return NodeFilter.FILTER_REJECT;
+      if (node.parentElement && node.parentElement.closest(skip)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+
+  const marks = [];
+  nodes.forEach(function (node) {
+    const text = node.nodeValue;
+    const lower = text.toLowerCase();
+    const frag = document.createDocumentFragment();
+    let pos = 0;
+    let idx;
+    while ((idx = lower.indexOf(needle, pos)) !== -1) {
+      if (idx > pos) frag.appendChild(document.createTextNode(text.substring(pos, idx)));
+      const mark = document.createElement("mark");
+      mark.className = "perlite-search-highlight";
+      mark.textContent = text.substring(idx, idx + needle.length);
+      frag.appendChild(mark);
+      marks.push(mark);
+      pos = idx + needle.length;
+    }
+    if (pos < text.length) frag.appendChild(document.createTextNode(text.substring(pos)));
+    node.parentNode.replaceChild(frag, node);
+  });
+
+  // find the best target for the clicked line
+  let target = null;
+
+  // hit inside a mermaid diagram -> the source text is gone, jump to the diagram
+  if (mermaid !== undefined && mermaid !== null && !isNaN(mermaid)) {
+    const diagram = container.querySelectorAll(".language-mermaid")[mermaid];
+    if (diagram) {
+      target = diagram.closest("pre") || diagram;
+      target.classList.add("perlite-search-highlight-block");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+  }
+
+  if (marks.length > 0) {
+
+    // 1. a mark whose block contains the (markdown stripped) line text
+    if (line) {
+      const plain = line
+        .replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[.\]\s+)?|\d+\.\s+|>\s*)+/, "")
+        .replace(/!?\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2")
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`~=]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+
+      if (plain.length > 0) {
+        const blockSel = "p, li, h1, h2, h3, h4, h5, h6, td, th, pre, blockquote, dt, dd";
+        const candidates = marks.filter(function (m) {
+          const block = m.closest(blockSel) || m.parentElement;
+          const blockText = block.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+          return blockText.indexOf(plain) !== -1 || (blockText.length > 0 && plain.indexOf(blockText) !== -1);
+        });
+        if (candidates.length > 0) {
+          // prefer the candidate closest to the expected occurrence
+          target = candidates.find(function (m) { return marks.indexOf(m) >= (occurrence || 0); }) || candidates[candidates.length - 1];
+        }
+      }
+    }
+
+    // 2. fall back to the n-th occurrence
+    if (!target && occurrence !== undefined && occurrence !== null) {
+      target = marks[Math.min(occurrence, marks.length - 1)];
+    }
+
+    if (!target) target = marks[0];
+    target.classList.add("is-active");
+
+  } else {
+    // 3. no html text hit, maybe inside a rendered mermaid diagram
+    const svgText = Array.from(container.querySelectorAll("svg")).find(function (svg) {
+      return svg.textContent.toLowerCase().indexOf(needle) !== -1;
+    });
+    if (svgText) {
+      target = svgText.closest(".language-mermaid, pre") || svgText;
+      target.classList.add("perlite-search-highlight-block");
+    }
+  }
+
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+};
+
+/**
  * search
  * @param {String} str
  */
+var lastSearchTerm = "";
+
 function search(str) {
+  lastSearchTerm = str;
   if (str.length == 0) {
     $("div.search-results-children").html("");
     return;
@@ -1631,6 +1761,29 @@ $(document).ready(function () {
     // load index page
     getContent("home", true);
   }
+  // click on a search result file title -> open document and mark the search term
+  $(document).on('click', '.search-result-file-title .tree-item-inner', function () {
+    const path = $(this).closest('.search-result').attr('data-path');
+    if (!path) return;
+    getContent(path, false, false, "", { term: lastSearchTerm });
+  });
+
+  // click on a single search hit -> open document and jump to the hit
+  $(document).on('click', '.search-result-file-match', function () {
+    const path = $(this).closest('.search-result').attr('data-path');
+    if (!path) return;
+
+    $('.search-result-file-match.is-active').removeClass('is-active');
+    $(this).addClass('is-active');
+
+    getContent(path, false, false, "", {
+      term: lastSearchTerm,
+      line: $(this).text(),
+      occurrence: parseInt($(this).attr('data-occurrence'), 10) || 0,
+      mermaid: $(this).is('[data-mermaid]') ? parseInt($(this).attr('data-mermaid'), 10) : null
+    });
+  });
+
   // on search submit
   $('*[type="search"]').on('keypress', function (e) {
     if (e.which == 13) {

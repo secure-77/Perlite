@@ -513,3 +513,27 @@ html:has(link.theme[data-themename="Clair de Lune"]:not([disabled])) .markdown-p
 html:has(link.theme[data-themename="Clair de Lune"]:not([disabled])) .markdown-preview-view ul > li.task-list-item:not(.is-checked) > p > input[type=checkbox]:hover {
   background-color: rgba(130, 170, 255, 0.5) !important;
 }
+
+/* search hits in the document */
+mark.perlite-search-highlight {
+  background-color: var(--text-highlight-bg);
+  color: inherit;
+  border-radius: 2px;
+}
+
+mark.perlite-search-highlight.is-active {
+  background-color: var(--text-accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 0 0 2px var(--text-accent);
+}
+
+.perlite-search-highlight-block {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+.search-result-file-match.is-active {
+  color: var(--text-normal);
+  background-color: var(--text-selection);
+}

@@ -424,31 +424,56 @@ function search($dir, $searchfor, $folder = '')
 
 				// finalise the regular expression, matching the whole line
 				$pattern = "/^.*$pattern.*\$/mi";
-				// search, and store all matching occurences in $matches
-				if (preg_match_all($pattern, $contents, $matches)) {
+				// search, and store all matching occurences in $matches (with offsets)
+				if (preg_match_all($pattern, $contents, $matches, PREG_OFFSET_CAPTURE)) {
+
+					$termPattern = '/' . preg_quote($searchfor, '/') . '/i';
+					$escapedTermPattern = '/' . preg_quote(htmlspecialchars($searchfor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '/') . '/i';
 
 					$result .= '
 					<br>
-					<div class="tree-item search-result is-collapsed">
+					<div class="tree-item search-result is-collapsed" data-path="/' . $urlPathClean . '">
 						<div class="tree-item-self search-result-file-title is-clickable">
 							<div class="tree-item-icon collapse-icon" onclick="toggleSearchEntry(event);" style="">
 								<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle">
 									<path d="M3 8L12 17L21 8"></path>
 								</svg>
 							</div>
-							<div class="tree-item-inner" onclick="getContent(\'/' . $urlPathClean . '\');">' . htmlspecialchars(str_replace('/', ' / ', $pathClean), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>
+							<div class="tree-item-inner">' . htmlspecialchars(str_replace('/', ' / ', $pathClean), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>
 							<div class="tree-item-flair-outer"><span class="tree-item-flair">' . count($matches[0]) . '</span></div>
 						</div>
 					<div class="search-result-file-matches" style="display: none">
-					<div style="width: 1px; height: 0.1px; margin-bottom: 0px;"></div><div class="search-result-file-match"><span>';
+					<div style="width: 1px; height: 0.1px; margin-bottom: 0px;"></div>';
 
-					// escape found string + highlight text
-					$cleaned = array_map("htmlspecialchars", $matches[0]);
-					//$cleaned =
-					$out = str_ireplace($searchfor, '<span class="search-result-file-matched-text">' . $searchfor . '</span>', $cleaned);
-					$text = implode('</span></div><div class="search-result-file-match"><span>', $out);
-					$result .= $text . '</span></div>
+					foreach ($matches[0] as $match) {
+						[$line, $offset] = $match;
 
+						// number of occurrences of the search term before this line,
+						// used to jump to the right spot in the rendered document
+						$occurrence = preg_match_all($termPattern, substr($contents, 0, $offset));
+
+						// escape found line + highlight the search term (keep original case)
+						$cleaned = htmlspecialchars($line, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+						$highlighted = preg_replace($escapedTermPattern, '<span class="search-result-file-matched-text">$0</span>', $cleaned);
+
+						// hit inside a mermaid block? the source is replaced by a diagram, so remember which one
+						$mermaidAttr = '';
+						$before = substr($contents, 0, $offset);
+						$fences = preg_match_all('/^\s*(```|~~~)\s*([\w-]*)/m', $before, $fenceMatches);
+						if ($fences % 2 === 1 && strtolower(end($fenceMatches[2])) === 'mermaid') {
+							$mermaidIndex = 0;
+							for ($f = 0; $f < $fences; $f += 2) {
+								if (strtolower($fenceMatches[2][$f]) === 'mermaid') {
+									$mermaidIndex++;
+								}
+							}
+							$mermaidAttr = ' data-mermaid="' . ($mermaidIndex - 1) . '"';
+						}
+
+						$result .= '<div class="search-result-file-match" data-occurrence="' . (int)$occurrence . '"' . $mermaidAttr . '><span>' . $highlighted . '</span></div>';
+					}
+
+					$result .= '
 					</div>
 				</div>';
 				}
