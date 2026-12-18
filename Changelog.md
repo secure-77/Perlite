@@ -6,6 +6,7 @@
 - updated jQuery to 4.1.0, mermaid to 13.0.0, vis-network to 10.1.7, KaTeX to 0.19.1 and highlight.js to 11.13.0. Mermaid 13 no longer renders math, Font Awesome icons, full HTML labels or the hand-drawn look in diagrams (shown as plain text instead) and is stricter with invalid diagram syntax. Diagrams keep the previous dark look (`classic-dark` theme)
 - fixed vis-network being loaded twice
 - JS libraries are now fetched with npm (`perlite/.scripts/assets.sh`) instead of composer, source maps are no longer shipped
+- removed composer: Parsedown 1.7.4 is now bundled in `perlite/.src/Parsedown.php` (namespace `Perlite`), the `vendor/` folder is gone. If you update an existing installation by copying the files, you can delete `perlite/vendor/`, `composer.json` and `composer.lock`
 
 ## 1.6.4
 - **Security / Docker:** rebuilt the Perlite Docker image on the patched PHP base image (`php:fpm-alpine`, PHP 8.5.12) to fix two critical PHP remote code execution vulnerabilities, [CVE-2026-109618](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) (RCE via OOM corruption) and [CVE-2026-109619](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (RCE via stale global state), CVSS 4.0: 9.2, see the [PHP announcement](https://www.php.net/archive/2026.php#2026-10-21-5). Please pull the new image (`docker compose pull && docker compose up -d`). If you run Perlite without Docker, update PHP to 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35

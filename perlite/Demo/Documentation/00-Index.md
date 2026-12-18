@@ -35,7 +35,7 @@ Perlite/
     ├── index.php
     ├── content.php
     ├── helper.php
-    ├── .js/ .styles/ .src/ vendor/
+    ├── .js/ .styles/ .src/
     └── Demo/             # a vault (this demo)
 ```
 

@@ -8,9 +8,6 @@ cd "$(dirname "$0")"
 # update JS/CSS libraries (npm, see package.json / assets.sh)
 bash assets.sh
 
-# update Parsedown dependency (composer)
-cd ..
-composer update -v --ignore-platform-req=ext-mbstring
 
 
 # remove old container and images

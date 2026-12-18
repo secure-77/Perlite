@@ -7,7 +7,7 @@
  * Version v1.6.5
  */
 
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/.src/autoload.php';
 require 'helper.php';
 
 $title = $siteTitle;

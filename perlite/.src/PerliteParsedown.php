@@ -8,8 +8,6 @@
 
 namespace Perlite;
 
-use Parsedown;
-
 class PerliteParsedown extends Parsedown
 {
 
