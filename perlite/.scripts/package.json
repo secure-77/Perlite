@@ -7,7 +7,7 @@
     "jquery": "^4.1.0",
     "katex": "^0.19.1",
     "mermaid": "^13.0.0",
-    "vis-network": "^10.1.7"
+    "vis-network": "^10.2.0"
   },
   "scripts": {
     "assets": "bash assets.sh"
