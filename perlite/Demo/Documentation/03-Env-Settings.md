@@ -63,7 +63,7 @@ These are the defaults for every visitor. Some of them can be changed by the vis
 | `URI_PATH` | `/` | URL path Perlite is served from, e.g. `/perlite/`. Needs a leading and trailing `/`. |
 | `HTML_SAFE_MODE` | `true` | Escape raw HTML in notes. Only disable it if you trust all content of your vault. |
 | `ZETTELKASTEN_FILENAMES_ENABLED` | `false` | Show the frontmatter `title` or the first H1 instead of the file name. Use with caution. |
-| `HIGHLIGHTJS_LANGS` | `powershell` | Comma separated list of additional [highlight.js languages](https://github.com/highlightjs/highlight.js/blob/main/SUPPORTED_LANGUAGES.md) that are not in the default bundle, e.g. `powershell,x86asm`. Loaded from cdnjs. |
+| `HIGHLIGHTJS_LANGS` | `powershell` | Comma separated list of additional [highlight.js languages](https://github.com/highlightjs/highlight.js/blob/main/SUPPORTED_LANGUAGES.md) that are not in the default bundle, e.g. `powershell,x86asm`. Served locally from `.js/highlight-languages/`. |
 | `ALLOWED_FILE_LINK_TYPES` | `pdf,mp4` | Comma separated list of file types that can be linked / embedded in notes. |
 | `CANVAS_IFRAME_EMBEDS` | `click` | Embed websites of canvas link cards as iframe: `off`, `click` (load on click) or `auto`. YouTube and Vimeo links are always embedded. Many websites don't allow being embedded. |
 | `TEMP_PATH` | system temp dir | Folder for the cached graph relations. Must be writable by PHP. See [Graph](06-Graph.md). |

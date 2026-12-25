@@ -17,6 +17,9 @@ CSS=../.styles
 # highlight.js
 cp "$M/@highlightjs/cdn-assets/highlight.min.js" "$JS/"
 cp "$M/@highlightjs/cdn-assets/styles/atom-one-dark.min.css" "$CSS/"
+mkdir -p "$JS/highlight-languages"
+rm -f "$JS/highlight-languages/"*.min.js
+cp "$M/@highlightjs/cdn-assets/languages/"*.min.js "$JS/highlight-languages/"
 
 # jquery
 cp "$M/jquery/dist/jquery.min.js" "$JS/"
