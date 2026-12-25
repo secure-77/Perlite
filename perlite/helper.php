@@ -982,7 +982,7 @@ function loadSettings($rootDir)
 
 	foreach ($highlightJSLangs as $lang) {
 		$defaultSettings .= '
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/'. trim($lang) .'.min.js"></script>';
+	<script src="' . $uriPath . '.js/highlight-languages/' . trim($lang) . '.min.js"></script>';
 	}
 
 	return $themes . $defaultSettings;
